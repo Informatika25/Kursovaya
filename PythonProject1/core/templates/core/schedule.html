@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Расписание {{ group_name }}</title>
+</head>
+<body>
+    <a href="{% url 'home' %}">⬅ На главную</a>
+    <a href="{% url 'exams' %}">🎓 Экзамены</a> |
+    <h1>Расписание группы {{ group_name }}</h1>
+    <p>Неделя: <strong>{{ week_start|date:"d.m.Y" }} – {{ week_end|date:"d.m.Y" }}</strong></p>
+
+    <div style="margin-bottom: 20px;">
+        <a href="?week={{ prev_week }}">⬅ Предыдущая неделя</a> |
+        {% if week_offset != 0 %}
+            <a href="{% url 'schedule' %}">Текущая неделя</a> |
+        {% endif %}
+        <a href="?week={{ next_week }}">Следующая неделя ➡</a>
+    </div>
+
+    {% if error_message %}
+        <div style="color: red; border: 1px solid red; padding: 10px;">
+            {{ error_message }}
+        </div>
+    {% else %}
+        {% for day in days_schedule %}
+            <div style="border: 1px solid {% if day.is_today %}#007bff{% else %}#ccc{% endif %}; margin-bottom: 15px; padding: 10px;">
+                <h3 style="margin-top: 0;">
+                    {{ day.weekday }}, {{ day.date|date:"d.m.Y" }}
+                    {% if day.is_today %}<span style="color: #007bff;">(Сегодня)</span>{% endif %}
+                </h3>
+
+                {% if day.lessons %}
+                    <ul style="list-style-type: none; padding-left: 0;">
+                        {% for lesson in day.lessons %}
+                            <li style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                                <strong>{{ lesson.start|time:"H:i" }}–{{ lesson.end|time:"H:i" }}</strong> —
+                                {{ lesson.subject }}
+                                {% if lesson.kinds %}
+                                    <span style="background: #eee; padding: 2px 6px; font-size: 12px;">
+                                        {{ lesson.kinds|join:", " }}
+                                    </span>
+                                {% endif %}
+                                <br>
+                                <span style="color: gray; font-size: 14px;">
+                                    {% if lesson.rooms %}Ауд: {{ lesson.rooms|join:", " }}{% endif %}
+                                    {% if lesson.teachers %} | {{ lesson.teachers|join:", " }}{% endif %}
+                                </span>
+                                {% if lesson.links %}
+                                    <br>
+                                    {% for link in lesson.links %}
+                                        <a href="{{ link }}" target="_blank" style="font-size: 13px;">Ссылка на занятие</a>
+                                    {% endfor %}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="color: gray;">Занятий нет.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

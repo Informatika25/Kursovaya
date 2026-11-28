@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Профиль студента</title>
+</head>
+<body>
+    <h1>Настройки профиля: {{ user.username }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Сохранить группу</button>
+    </form>
+
+    <br>
+    <a href="{% url 'home' %}">⬅ На главную</a>
+</body>
+</html>

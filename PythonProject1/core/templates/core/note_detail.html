@@ -1,0 +1,88 @@
+{% load markdown_extras %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ note.title }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <style>
+    .markdown-body pre {
+        background: #f4f4f4;
+        padding: 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+    .markdown-body code {
+        background: #f4f4f4;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-family: monospace;
+    }
+    .markdown-body blockquote {
+        border-left: 4px solid #ccc;
+        margin: 10px 0;
+        padding-left: 12px;
+        color: #555;
+    }
+    .markdown-body table {
+        border-collapse: collapse;
+        margin: 12px 0;
+    }
+    .markdown-body th, .markdown-body td {
+        border: 1px solid #ccc;
+        padding: 6px 10px;
+    }
+</style>
+</head>
+<body>
+    <h1>{{ note.title }}</h1>
+    <p style="color: gray;">
+        <strong>Предмет:</strong> {{ note.subject.name }} |
+        <strong>Автор:</strong> {{ note.author.username }} ({{ note.group.name }})
+    </p>
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: green; border: 1px solid green; padding: 8px;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <a href="{% url 'subject_detail' note.subject.id %}">⬅ Назад к списку заметок</a> |
+    <a href="{% url 'edit_note' note.id %}">✏️ Редактировать заметку</a>
+    <a href="{% url 'download_note_md' note.id %}">⬇️ Скачать .md</a>
+    <a href="{% url 'subject_detail' note.subject.id %}">⬅ Назад к списку заметок</a>
+    <hr>
+
+    <div>
+        <!-- Текст заметки (linebreaksbr сохраняет переносы строк из формы) -->
+        <div class="markdown-body">
+            {{ note.content|render_markdown }}
+        </div>
+
+        {% if note.files.all %}
+            <h4>Прикрепленные файлы:</h4>
+            <ul>
+                {% for file_obj in note.files.all %}
+                    <li>
+                        <a href="{{ file_obj.file.url }}" target="_blank">Скачать: {{ file_obj.file.name }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const container = document.querySelector(".markdown-body");
+            if (container && window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

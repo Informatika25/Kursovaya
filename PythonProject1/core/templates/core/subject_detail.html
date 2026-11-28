@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ subject.name }} - Заметки</title>
+</head>
+<body>
+    <h1>Конспекты по предмету: {{ subject.name }}</h1>
+    <a href="{% url 'home' %}">⬅ Назад к списку предметов</a>
+    <hr>
+    <a href="{% url 'create_note' subject.id %}">➕ Добавить новый конспект</a>
+    <br><br>
+
+    {% for note in notes %}
+        <div style="border: 1px solid #ccc; margin: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+
+            <!-- Левая часть: Название (ссылка) и дата -->
+            <div>
+                <h3><a href="{% url 'note_detail' note.id %}">{{ note.title }}</a></h3>
+                <p style="color: gray; font-size: 14px;">Добавлено: {{ note.created_at|date:"d.m.Y в H:i" }}</p>
+            </div>
+
+            <!-- Правая часть: Кнопка удаления (теперь всегда видна, т.к. чужих записей тут нет) -->
+            <form action="{% url 'delete_note' note.id %}" method="POST" onsubmit="return confirm('Вы уверены, что хотите удалить эту заметку? Все прикрепленные файлы будут стерты навсегда.');">
+                {% csrf_token %}
+                <button type="submit" style="background-color: #ff4c4c; color: white; border: none; padding: 5px 10px; cursor: pointer;">
+                    🗑 Удалить
+                </button>
+            </form>
+
+        </div>
+    {% empty %}
+        <p>У тебя пока нет конспектов по этому предмету.</p>
+    {% endfor %}
+</body>
+</html>

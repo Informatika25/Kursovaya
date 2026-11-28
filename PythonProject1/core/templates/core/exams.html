@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Экзамены{% if group_name %} — {{ group_name }}{% endif %}</title>
+</head>
+<body>
+    <a href="{% url 'home' %}">⬅ На главную</a> |
+    <a href="{% url 'schedule' %}">📅 Расписание пар</a>
+
+    <h1>Сессия и экзамены{% if group_name %}: {{ group_name }}{% endif %}</h1>
+
+    {% if error_message %}
+        <div style="color: red; border: 1px solid red; padding: 10px;">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <h2>Предстоящие</h2>
+        {% if upcoming_exams %}
+            {% for item in upcoming_exams %}
+                <div style="border: 1px solid {% if item.days_left == 0 %}#dc3545{% elif item.days_left <= 3 %}#fd7e14{% else %}#ccc{% endif %}; margin-bottom: 12px; padding: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>
+                            {{ item.lesson.date|date:"d.m.Y" }} ({{ item.weekday }}),
+                            {{ item.lesson.start|time:"H:i" }}–{{ item.lesson.end|time:"H:i" }}
+                        </strong>
+                        <span style="background: #f0f0f0; padding: 2px 8px; font-size: 13px;">
+                            {% if item.days_left == 0 %}
+                                Сегодня!
+                            {% elif item.days_left == 1 %}
+                                Завтра
+                            {% else %}
+                                Через {{ item.days_left }} дн.
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p style="margin: 8px 0 4px;">
+                        <strong>{{ item.lesson.subject }}</strong>
+                        {% if item.lesson.kinds %}
+                            <span style="background: #ffe5e5; color: #a00; padding: 2px 6px; font-size: 12px;">
+                                {{ item.lesson.kinds|join:", " }}
+                            </span>
+                        {% endif %}
+                    </p>
+
+                    <div style="color: gray; font-size: 14px;">
+                        {% if item.lesson.rooms %}Ауд: {{ item.lesson.rooms|join:", " }}{% endif %}
+                        {% if item.lesson.teachers %} | {{ item.lesson.teachers|join:", " }}{% endif %}
+                    </div>
+
+                    {% if item.lesson.links %}
+                        <div style="margin-top: 6px;">
+                            {% for link in item.lesson.links %}
+                                <a href="{{ link }}" target="_blank" style="font-size: 13px;">Ссылка</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: gray;">Предстоящих экзаменов в расписании пока нет.</p>
+        {% endif %}
+
+        {% if past_exams %}
+            <h2 style="color: gray; margin-top: 25px;">Прошедшие</h2>
+            {% for item in past_exams %}
+                <div style="border: 1px solid #e5e5e5; margin-bottom: 10px; padding: 10px; color: gray;">
+                    <strong>{{ item.lesson.date|date:"d.m.Y" }}</strong>,
+                    {{ item.lesson.start|time:"H:i" }}–{{ item.lesson.end|time:"H:i" }} —
+                    {{ item.lesson.subject }}
+                    {% if item.lesson.kinds %}({{ item.lesson.kinds|join:", " }}){% endif %}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</body>
+</html>

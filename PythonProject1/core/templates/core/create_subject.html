@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><title>Новый предмет</title></head>
+<body>
+    <h1>Добавить новый предмет</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Добавить</button>
+    </form>
+    <br>
+    <a href="{% url 'home' %}">Отмена</a>
+</body>
+</html>

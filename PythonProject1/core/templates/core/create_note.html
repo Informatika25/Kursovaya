@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добавить конспект</title>
+</head>
+<body>
+    <!-- Меняем заголовок -->
+    <h1>Добавление новой заметки по предмету: {{ subject.name }}</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p>
+            <label>Прикрепить файлы (можно выделить несколько):</label><br>
+            <input type="file" name="files" multiple>
+        </p>
+        <button type="submit">Сохранить заметку</button>
+    </form>
+
+    <br>
+    <!-- Возвращаем не на главную, а обратно в предмет -->
+    <a href="{% url 'subject_detail' subject.id %}">Отмена</a>
+    {% include 'core/_markdown_editor.html' %}
+</body>
+</html>

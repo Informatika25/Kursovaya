@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head><title>МАИ Хаб - Главная</title></head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #eee; padding: 10px;">
+        <div>
+            {% if user.is_authenticated %}
+                Привет, <strong>{{ user.username }}</strong>! Твоя группа: <strong>{{ user.profile.group.name }}</strong>
+            {% else %}
+                Вы не авторизованы.
+            {% endif %}
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit">Выйти</button>
+                </form>
+                <a href="{% url 'profile' %}">⚙️ Сменить группу</a> |
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a> | <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1>Учебные предметы</h1>
+    {% if messages %}
+      {% for message in messages %}
+          <div style="border: 1px solid #007bff; padding: 8px; margin-bottom: 10px; background: #f0f7ff;">
+              {{ message }}
+          </div>
+      {% endfor %}
+  {% endif %}
+
+  {% if user.is_authenticated %}
+      <div style="margin-bottom: 15px;">
+          <a href="{% url 'schedule' %}">📅 Моё расписание</a> |
+          <a href="{% url 'exams' %}">🎓 Экзамены</a> |
+          <a href="{% url 'create_subject' %}">➕ Добавить новый предмет</a> |
+          <form action="{% url 'import_subjects' %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" style="cursor: pointer;">📥 Импортировать предметы из расписания</button>
+          </form>
+      </div>
+  {% endif %}
+
+    <ul style="list-style-type: none; padding: 0;">
+        {% for subject in subjects %}
+            <li style="border: 1px solid #ccc; margin-bottom: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+
+                <!-- Левая часть: Ссылка на сам предмет -->
+                <div>
+                    <a href="{% url 'subject_detail' subject.id %}" style="font-size: 18px; font-weight: bold;">
+                        {{ subject.name }}
+                    </a>
+                </div>
+
+                <!-- Правая часть: Кнопка удаления -->
+                <div>
+                    <form action="{% url 'delete_subject' subject.id %}" method="POST" onsubmit="return confirm('Удалить предмет {{ subject.name }}? ВНИМАНИЕ: Все конспекты и файлы внутри него будут удалены навсегда!');">
+                        {% csrf_token %}
+                        <button type="submit" style="background-color: #ff4c4c; color: white; border: none; padding: 5px 10px; cursor: pointer;">
+                            🗑 Удалить
+                        </button>
+                    </form>
+                </div>
+
+            </li>
+        {% empty %}
+            <p>Предметов пока нет. Добавь свой первый предмет!</p>
+        {% endfor %}
+    </ul>
+</body>
+</html>

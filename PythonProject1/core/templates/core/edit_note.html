@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Редактировать: {{ note.title }}</title>
+</head>
+<body>
+    <h1>Редактирование заметки ({{ note.subject.name }})</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        {% if note.files.all %}
+            <div style="margin-bottom: 15px;">
+                <p><strong>Прикрепленные файлы (отметьте галочкой, чтобы удалить):</strong></p>
+                <ul style="list-style-type: none; padding-left: 0;">
+                    {% for file_obj in note.files.all %}
+                        <li style="margin-bottom: 5px;">
+                            <label>
+                                <input type="checkbox" name="delete_files" value="{{ file_obj.id }}">
+                                Удалить:
+                            </label>
+                            <a href="{{ file_obj.file.url }}" target="_blank">{{ file_obj.file.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <p>
+            <label>Дозагрузить новые файлы (можно выбрать несколько):</label><br>
+            <input type="file" name="files" multiple>
+        </p>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+
+    <br>
+    <a href="{% url 'note_detail' note.id %}">Отмена</a>
+    {% include 'core/_markdown_editor.html' %}
+</body>
+</html>
